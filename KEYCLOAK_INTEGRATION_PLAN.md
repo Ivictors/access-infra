@@ -18,7 +18,7 @@ dispositivo -> gateway: HTTP com chave individual do dispositivo
 gateway -> PostgreSQL: JDBC, dados dos dispositivos e eventos
 ```
 
-O gateway valida assinatura, expiração, emissor, audiência `access-gateway` e papel `access-admin` antes de autorizar operações administrativas. O token administrativo compartilhado não é aceito no modo OIDC. A web guarda os tokens na sessão PHP, consulta o usuário no Keycloak e renova o token de acesso quando necessário. O logout atual encerra a sessão PHP local.
+O gateway valida assinatura, expiração, emissor, audiência `access-gateway` e papel `access-admin` antes de autorizar operações administrativas. O token administrativo compartilhado não é aceito no modo OIDC. A web guarda os tokens na sessão PHP, consulta o usuário no Keycloak e renova o token de acesso quando necessário. O logout encerra a sessão PHP local e redireciona para encerrar a sessão SSO do Keycloak.
 
 ## Etapas de implementação
 
@@ -34,4 +34,6 @@ Inicie `access-keycloak` antes da stack. Em `access-infra`, use `docker compose 
 
 ## Limites desta etapa
 
-O Compose usa `start-dev` e endereços `localhost`, próprios do laboratório local. O encerramento global da sessão SSO do Keycloak e a remoção do modo administrativo antigo são decisões de uma etapa posterior.
+O Compose usa `start-dev` e endereços `localhost`, próprios do laboratório local. A remoção do modo administrativo antigo é uma decisão de uma etapa posterior.
+
+O workflow OIDC usa as branches dos quatro repositórios irmãos enquanto os PRs da integração estão abertos. Depois do merge desses PRs, troque cada `ref` em `.github/workflows/oidc.yml` para `main` e execute novamente o workflow antes de fazer o merge de `access-infra`. Assim, a verificação contínua em `main` usa o código integrado em vez de branches temporárias.

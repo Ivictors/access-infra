@@ -137,7 +137,11 @@ def user_access_token(client_secret, cookies):
     }).encode()
     with urlopen(Request(KEYCLOAK + "/protocol/openid-connect/token", data=body), timeout=30) as response:
         tokens = json.load(response)
-    return tokens["access_token"], tokens["id_token"]
+    access_token = tokens.get("access_token")
+    id_token = tokens.get("id_token")
+    if not isinstance(access_token, str) or not access_token or not isinstance(id_token, str) or not id_token:
+        raise RuntimeError("Keycloak token response did not include access_token and id_token")
+    return access_token, id_token
 
 
 def main():
@@ -151,6 +155,8 @@ def main():
     admin_token, id_token = user_access_token(secret, cookies)
     request_json(GATEWAY + "/devices/" + str(uuid.uuid4()), "invalid-token", expected=401)
     token_parts = admin_token.split(".")
+    if len(token_parts) != 3 or not token_parts[2]:
+        raise RuntimeError("Keycloak returned a malformed access token")
     signature = token_parts[2]
     token_parts[2] = ("A" if signature[0] != "A" else "B") + signature[1:]
     request_json(GATEWAY + "/devices/" + str(uuid.uuid4()), ".".join(token_parts), expected=401)
