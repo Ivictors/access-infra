@@ -36,4 +36,4 @@ Inicie `access-keycloak` antes da stack. Em `access-infra`, use `docker compose 
 
 O Compose usa `start-dev` e endereços `localhost`, próprios do laboratório local. A remoção do modo administrativo antigo é uma decisão de uma etapa posterior.
 
-O workflow OIDC usa as branches dos quatro repositórios irmãos enquanto os PRs da integração estão abertos. Depois do merge desses PRs, troque cada `ref` em `.github/workflows/oidc.yml` para `main` e execute novamente o workflow antes de fazer o merge de `access-infra`. Assim, a verificação contínua em `main` usa o código integrado em vez de branches temporárias.
+O workflow OIDC usa as branches dos quatro repositórios irmãos somente ao verificar o PR `feat/keycloak-oidc-integration` de `access-infra`. Execuções em `main`, manuais e de outros PRs usam `main` nos repositórios irmãos. Por isso, faça o merge dos quatro PRs dependentes antes de `access-infra` e confirme novamente o workflow OIDC após esse merge.
