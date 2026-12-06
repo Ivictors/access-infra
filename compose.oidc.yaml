@@ -18,6 +18,7 @@ services:
       ACCESS_OIDC_CLIENT_ID: access-web
       ACCESS_OIDC_CLIENT_SECRET: ${ACCESS_WEB_OIDC_CLIENT_SECRET:?Set ACCESS_WEB_OIDC_CLIENT_SECRET in Keycloak .env}
       ACCESS_OIDC_REDIRECT_URI: http://localhost:8000/?oidc_callback=1
+      ACCESS_OIDC_POST_LOGOUT_REDIRECT_URI: http://localhost:8000/
     networks:
       - app
       - identity_app
